@@ -190,8 +190,12 @@
     </div>
 
     <script type="module">
-        // Import the high-speed Transformers.js runtime engine directly via standard CDN modules
-        import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
+        // Import the high-speed Transformers.js runtime engine and environment tools
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
+
+        // Set environment paths to look locally inside your own server directory paths
+        env.allowRemoteModels = false;
+        env.localModelPath = './'; 
 
         let analysisPipeline = null;
         const statusDisplay = document.getElementById('engineStatus');
@@ -201,20 +205,17 @@
         async function initializeModel() {
             try {
                 statusDisplay.style.borderLeftColor = "#0066cc";
-                statusDisplay.innerHTML = "Streaming optimized ONNX architecture weights from CDN Hub...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
+                statusDisplay.innerHTML = "Compiling optimized ONNX weights directly from your repository folder...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
                 
-                // CRITICAL ROUTING VALUE: Connects cleanly to your custom converted transformer model on the Hugging Face Hub
-                // Replace 'mahmoudfaheem/amr_onnx_model' with your literal Hugging Face username and repository identifier string
-                const targetModelRepository = 'mahmoudfaheem/amr_onnx_model'; 
-                
-                analysisPipeline = await pipeline('text-classification', targetModelRepository);
+                // Targets the local subfolder 'amr_onnx_model' sitting right next to this file
+                analysisPipeline = await pipeline('text-classification', 'amr_onnx_model');
                 
                 statusDisplay.style.borderLeftColor = "#4CAF50";
                 statusDisplay.innerHTML = "<strong>Engine Ready:</strong> Model compilation successful. Neural net weights cached locally via browser space. Input sequence values above and run your prediction.";
                 predictButton.disabled = false;
             } catch (error) {
                 statusDisplay.style.borderLeftColor = "#ef4444";
-                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Ensure your amr_onnx_model folder has been correctly pushed to public visibility on your Hugging Face repository profile space.</small>`;
+                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Make sure your amr_onnx_model folder matches perfectly in spelling and sits inside your root directory folder layout.</small>`;
                 console.error(error);
             }
         }
