@@ -5,17 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AMR Hunters AI Engine — Local Prediction Portal</title>
     <style>
-        /* Modern Mobile-Responsive Brand Theme Layout */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
             background-color: #FAF9F6;
             color: #1e293b;
-            padding-bottom: 100px; /* Fully clears fixed footer across all device heights */
+            padding-bottom: 100px;
         }
 
-        /* Matches your main platform slate branding color profile */
         .header {
             background-color: #2C3539; 
             color: #ffffff;
@@ -79,7 +77,6 @@
             transition: all 0.3s ease;
         }
 
-        /* Fluid, Tap-Friendly Action Trigger Elements */
         .btn-predict {
             width: 100%;
             max-width: 240px;
@@ -106,7 +103,6 @@
             cursor: not-allowed;
         }
 
-        /* Analytical Output Card Layout Workspace */
         .output-card {
             margin-top: 25px;
             border: 1px solid #e2e8f0;
@@ -143,12 +139,6 @@
             z-index: 1000;
         }
 
-        .footer p {
-            font-size: 14px;
-            margin: 0;
-        }
-
-        /* Fluid Portrait and Landscape Rotational Adapters */
         @media (max-width: 768px) {
             .main-container {
                 margin: 20px auto;
@@ -190,37 +180,31 @@
     </div>
 
     <script type="module">
-        // Import the high-speed Transformers.js runtime engine and environment tools
-        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
-
-        // Set environment paths to look locally inside your own server directory paths
-        env.allowRemoteModels = false;
-        env.localModelPath = './'; 
+        import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
 
         let analysisPipeline = null;
         const statusDisplay = document.getElementById('engineStatus');
         const predictButton = document.getElementById('predictBtn');
 
-        // Initial loading callback routine
         async function initializeModel() {
             try {
                 statusDisplay.style.borderLeftColor = "#0066cc";
-                statusDisplay.innerHTML = "Compiling optimized ONNX weights directly from your repository folder...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
+                statusDisplay.innerHTML = "Streaming model layers from Hugging Face CDN...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
                 
-                // Targets the local subfolder 'amr_onnx_model' sitting right next to this file
-                analysisPipeline = await pipeline('text-classification', 'amr_onnx_model');
+                // Pulls safely from the dedicated global neural net file distributor network
+                const targetRepo = 'MahmoudFaheem/amr_onnx_model'; 
+                analysisPipeline = await pipeline('text-classification', targetRepo);
                 
                 statusDisplay.style.borderLeftColor = "#4CAF50";
-                statusDisplay.innerHTML = "<strong>Engine Ready:</strong> Model compilation successful. Neural net weights cached locally via browser space. Input sequence values above and run your prediction.";
+                statusDisplay.innerHTML = "<strong>Engine Ready:</strong> Neural network layers compiled successfully over WebAssembly. Input data above to run inference.";
                 predictButton.disabled = false;
             } catch (error) {
                 statusDisplay.style.borderLeftColor = "#ef4444";
-                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Make sure your amr_onnx_model folder matches perfectly in spelling and sits inside your root directory folder layout.</small>`;
+                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Verify that your Hugging Face repository visibility is set to Public.</small>`;
                 console.error(error);
             }
         }
 
-        // Analytical logic inference event handler
         window.runLocalInference = async function(event) {
             event.preventDefault();
             if (!analysisPipeline) return;
@@ -231,13 +215,10 @@
 
             predictButton.disabled = true;
             statusDisplay.style.borderLeftColor = "#0066cc";
-            statusDisplay.textContent = "Executing model tokenization and forward graph pass via WebAssembly SIMD loops...";
+            statusDisplay.textContent = "Processing token arrays through local WebAssembly compilation graph...";
 
             try {
-                // Instantly strips standard FASTA headers and white spaces to avoid padding processing issues
                 const cleanSequencePayload = rawInputData.replace(/^>.*\n/m, '').replace(/\s+/g, '').toUpperCase();
-
-                // Compute prediction score parameters locally inside browser memory structures
                 const modelOutput = await analysisPipeline(cleanSequencePayload);
                 const scorePercentage = (modelOutput[0].score * 100).toFixed(2);
 
@@ -251,7 +232,7 @@
                 
                 resultPane.style.display = "block";
                 statusDisplay.style.borderLeftColor = "#4CAF50";
-                statusDisplay.innerHTML = "<strong>Analysis complete!</strong> Sequence readout metrics calculated successfully below.";
+                statusDisplay.innerHTML = "<strong>Analysis complete!</strong> Metrics calculated successfully.";
             } catch (err) {
                 statusDisplay.style.borderLeftColor = "#ef4444";
                 statusDisplay.textContent = "Inference execution failure: " + err.message;
@@ -261,7 +242,6 @@
             }
         };
 
-        // Initialize execution setup on DOM loading sequence normalization
         window.addEventListener('DOMContentLoaded', initializeModel);
     </script>
 </body>
