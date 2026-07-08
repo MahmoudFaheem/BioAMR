@@ -192,7 +192,7 @@
                 statusDisplay.innerHTML = "Streaming model layers from Hugging Face CDN...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
                 
                 // Pulls safely from the dedicated global neural net file distributor network
-                const targetRepo = 'MahmoudFaheem/amr_onnx_model'; 
+                const targetRepo = 'mahmoudfaheem/amr_onnx_model'; 
                 analysisPipeline = await pipeline('text-classification', targetRepo);
                 
                 statusDisplay.style.borderLeftColor = "#4CAF50";
