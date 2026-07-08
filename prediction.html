@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AMR Hunters AI Engine — Local Prediction Portal</title>
+    <title>AMR Hunters AI Engine — Prediction Portal</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -159,7 +159,7 @@
 
     <div class="main-container">
         <div class="status-container" id="engineStatus">
-            Spawning system compute environment threads...
+            Connecting to deployment pipeline...
         </div>
 
         <form id="predictionForm" onsubmit="runLocalInference(event)">
@@ -176,7 +176,7 @@
     </div>
 
     <div class="footer">
-        <p>&copy; AMR HUNTERS | Curated Local Browser-AI Engine</p>
+        <p>&copy; AMR HUNTERS | Curated Online Browser-AI Engine</p>
     </div>
 
     <script type="module">
@@ -189,18 +189,19 @@
         async function initializeModel() {
             try {
                 statusDisplay.style.borderLeftColor = "#0066cc";
-                statusDisplay.innerHTML = "Streaming model layers from Hugging Face CDN...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
+                statusDisplay.innerHTML = "Streaming neural weights from Hugging Face CDN...<br><small>Downloading model layers (approx. 28MB). Subsequent actions will load instantly from local browser cache.</small>";
                 
-                // Pulls safely from the dedicated global neural net file distributor network
+                // FIXED: Set to your verified lowercase Hugging Face repository identifier path
                 const targetRepo = 'mahmoudfaheem/faheem'; 
-                analysisPipeline = await pipeline('text-classification', targetRepo);
+                
+                analysisPipeline = await pipeline('text-classification', targetRepo, { quantized: false });
                 
                 statusDisplay.style.borderLeftColor = "#4CAF50";
-                statusDisplay.innerHTML = "<strong>Engine Ready:</strong> Neural network layers compiled successfully over WebAssembly. Input data above to run inference.";
+                statusDisplay.innerHTML = "<strong>Engine Ready:</strong> Neural networks successfully compiled over WebAssembly SIMD loops. Input sequence data above to compute inference.";
                 predictButton.disabled = false;
             } catch (error) {
                 statusDisplay.style.borderLeftColor = "#ef4444";
-                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Verify that your Hugging Face repository visibility is set to Public.</small>`;
+                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Verify that all assets are committed inside your public 'mahmoudfaheem/faheem' Hugging Face repository space.</small>`;
                 console.error(error);
             }
         }
@@ -215,7 +216,7 @@
 
             predictButton.disabled = true;
             statusDisplay.style.borderLeftColor = "#0066cc";
-            statusDisplay.textContent = "Processing token arrays through local WebAssembly compilation graph...";
+            statusDisplay.textContent = "Executing sequence array processing matrix directly on your device CPU/GPU layer...";
 
             try {
                 const cleanSequencePayload = rawInputData.replace(/^>.*\n/m, '').replace(/\s+/g, '').toUpperCase();
@@ -226,13 +227,13 @@
                     <div class="metric-row"><strong>Assigned Analytical Class:</strong> <span style="color:#204060; font-weight:bold;">${modelOutput[0].label}</span></div>
                     <div class="metric-row"><strong>Model Prediction Confidence:</strong> <span style="color:#4CAF50; font-weight:bold;">${scorePercentage}%</span></div>
                     <div class="metric-row" style="margin-top:15px; border-top:1px solid #e2e8f0; padding-top:10px;">
-                        <small style="color: #64748b; display:block; line-height:1.3;">Inference completed in real time directly on your device CPU/GPU utilizing multi-threaded WebAssembly execution layers.</small>
+                        <small style="color: #64748b; display:block; line-height:1.3;">Inference completed entirely client-side using localized browser resources.</small>
                     </div>
                 `;
                 
                 resultPane.style.display = "block";
                 statusDisplay.style.borderLeftColor = "#4CAF50";
-                statusDisplay.innerHTML = "<strong>Analysis complete!</strong> Metrics calculated successfully.";
+                statusDisplay.innerHTML = "<strong>Analysis complete!</strong> Sequence metrics generated successfully.";
             } catch (err) {
                 statusDisplay.style.borderLeftColor = "#ef4444";
                 statusDisplay.textContent = "Inference execution failure: " + err.message;
