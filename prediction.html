@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMR Hunters AI Engine — Local Prediction Portal</title>
+    <style>
+        /* Modern Mobile-Responsive Brand Theme Layout */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #FAF9F6;
+            color: #1e293b;
+            padding-bottom: 100px; /* Fully clears fixed footer across all device heights */
+        }
+
+        /* Matches your main platform slate branding color profile */
+        .header {
+            background-color: #2C3539; 
+            color: #ffffff;
+            padding: 40px 20px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .header h1 {
+            font-size: clamp(20px, 4.5vw, 28px);
+            margin: 0;
+            font-weight: normal;
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin: 8px 0 0 0;
+        }
+
+        .main-container {
+            max-width: 800px;
+            width: calc(100% - 40px);
+            margin: 30px auto;
+            padding: 24px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+            background-color: #f8fafc;
+        }
+
+        .status-container {
+            margin: 15px 0;
+            padding: 12px 16px;
+            background-color: #f1f5f9;
+            border-left: 4px solid #0066cc;
+            border-radius: 4px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            transition: all 0.3s ease;
+        }
+
+        /* Fluid, Tap-Friendly Action Trigger Elements */
+        .btn-predict {
+            width: 100%;
+            max-width: 240px;
+            padding: 14px 28px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: block;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .btn-predict:hover {
+            background-color: #43a047;
+        }
+
+        .btn-predict:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Analytical Output Card Layout Workspace */
+        .output-card {
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            background-color: #f8fafc;
+            display: none;
+            box-sizing: border-box;
+        }
+
+        .output-card h3 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #2C3539;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .metric-row {
+            margin: 10px 0;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .footer {
+            background-color: #333333;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .footer p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Fluid Portrait and Landscape Rotational Adapters */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 20px auto;
+                padding: 16px;
+            }
+            .btn-predict {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>AMR Hunters Edge-AI Prediction Engine</h1>
+        <p>Serverless Client-Side Sequence Analytics Portal</p>
+    </div>
+
+    <div class="main-container">
+        <div class="status-container" id="engineStatus">
+            Spawning system compute environment threads...
+        </div>
+
+        <form id="predictionForm" onsubmit="runLocalInference(event)">
+            <label for="sequenceInput">Input Peptide or Bacterial Sequence (FASTA format):</label>
+            <textarea id="sequenceInput" rows="8" placeholder=">Sample_Peptide&#10;GLPRKILCAKIKCLCGR..." required></textarea>
+            <br>
+            <button type="submit" id="predictBtn" class="btn-predict" disabled>Run Inference</button>
+        </form>
+
+        <div class="output-card" id="outputCard">
+            <h3>Prediction Results</h3>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; AMR HUNTERS | Curated Local Browser-AI Engine</p>
+    </div>
+
+    <script type="module">
+        // Import the high-speed Transformers.js runtime engine directly via standard CDN modules
+        import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
+
+        let analysisPipeline = null;
+        const statusDisplay = document.getElementById('engineStatus');
+        const predictButton = document.getElementById('predictBtn');
+
+        // Initial loading callback routine
+        async function initializeModel() {
+            try {
+                statusDisplay.style.borderLeftColor = "#0066cc";
+                statusDisplay.innerHTML = "Streaming optimized ONNX architecture weights from CDN Hub...<br><small>This occurs only on the first run; subsequent visits are instant via local browser cache.</small>";
+                
+                // CRITICAL ROUTING VALUE: Connects cleanly to your custom converted transformer model on the Hugging Face Hub
+                // Replace 'mahmoudfaheem/amr_onnx_model' with your literal Hugging Face username and repository identifier string
+                const targetModelRepository = 'mahmoudfaheem/amr_onnx_model'; 
+                
+                analysisPipeline = await pipeline('text-classification', targetModelRepository);
+                
+                statusDisplay.style.borderLeftColor = "#4CAF50";
+                statusDisplay.innerHTML = "<strong>Engine Ready:</strong> Model compilation successful. Neural net weights cached locally via browser space. Input sequence values above and run your prediction.";
+                predictButton.disabled = false;
+            } catch (error) {
+                statusDisplay.style.borderLeftColor = "#ef4444";
+                statusDisplay.innerHTML = `<strong>Initialization Failed:</strong> ${error.message}<br><small style="color:#ef4444;">Ensure your amr_onnx_model folder has been correctly pushed to public visibility on your Hugging Face repository profile space.</small>`;
+                console.error(error);
+            }
+        }
+
+        // Analytical logic inference event handler
+        window.runLocalInference = async function(event) {
+            event.preventDefault();
+            if (!analysisPipeline) return;
+
+            const rawInputData = document.getElementById('sequenceInput').value.trim();
+            const resultPane = document.getElementById('outputCard');
+            const resultsContent = document.getElementById('resultsContent');
+
+            predictButton.disabled = true;
+            statusDisplay.style.borderLeftColor = "#0066cc";
+            statusDisplay.textContent = "Executing model tokenization and forward graph pass via WebAssembly SIMD loops...";
+
+            try {
+                // Instantly strips standard FASTA headers and white spaces to avoid padding processing issues
+                const cleanSequencePayload = rawInputData.replace(/^>.*\n/m, '').replace(/\s+/g, '').toUpperCase();
+
+                // Compute prediction score parameters locally inside browser memory structures
+                const modelOutput = await analysisPipeline(cleanSequencePayload);
+                const scorePercentage = (modelOutput[0].score * 100).toFixed(2);
+
+                resultsContent.innerHTML = `
+                    <div class="metric-row"><strong>Assigned Analytical Class:</strong> <span style="color:#204060; font-weight:bold;">${modelOutput[0].label}</span></div>
+                    <div class="metric-row"><strong>Model Prediction Confidence:</strong> <span style="color:#4CAF50; font-weight:bold;">${scorePercentage}%</span></div>
+                    <div class="metric-row" style="margin-top:15px; border-top:1px solid #e2e8f0; padding-top:10px;">
+                        <small style="color: #64748b; display:block; line-height:1.3;">Inference completed in real time directly on your device CPU/GPU utilizing multi-threaded WebAssembly execution layers.</small>
+                    </div>
+                `;
+                
+                resultPane.style.display = "block";
+                statusDisplay.style.borderLeftColor = "#4CAF50";
+                statusDisplay.innerHTML = "<strong>Analysis complete!</strong> Sequence readout metrics calculated successfully below.";
+            } catch (err) {
+                statusDisplay.style.borderLeftColor = "#ef4444";
+                statusDisplay.textContent = "Inference execution failure: " + err.message;
+                console.error(err);
+            } finally {
+                predictButton.disabled = false;
+            }
+        };
+
+        // Initialize execution setup on DOM loading sequence normalization
+        window.addEventListener('DOMContentLoaded', initializeModel);
+    </script>
+</body>
+</html>
